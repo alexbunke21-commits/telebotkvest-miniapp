@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f1b2e">
+  <title>Провідник квесту</title>
+  <script src="https://telegram.org/js/telegram-web-app.js?62"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <p class="eyebrow">ПРИГОДА ПОЧИНАЄТЬСЯ ТУТ</p>
+      <h1>Провідник квесту</h1>
+      <p class="subtitle" id="greeting">Твій супутник у пригоді</p>
+    </header>
+
+    <section class="card quest-card" aria-labelledby="quest-title">
+      <div class="portrait"><img class="avatar" src="images/avatar.png" alt="Мандрівник у фіолетовому каптурі"></div>
+      <p class="card-label">ПОКЛИК МАНДРІВ</p>
+      <h2 id="quest-title">Нове завдання</h2>
+      <p id="quest-text" aria-live="polite">Натисни кнопку, щоб отримати завдання</p>
+      <button id="quest-button" type="button"><span aria-hidden="true">✧</span> Нове завдання</button>
+      <p id="quest-timestamp" class="timestamp">Ще не оновлено</p>
+      <button id="send-quest-button" type="button" disabled>Надіслати квест у чат</button>
+      <p id="send-quest-status" class="timestamp" role="status" hidden></p>
+    </section>
+
+    <section class="card inventory-card" aria-labelledby="inventory-title">
+      <div class="inventory-heading">
+        <div class="bag-icon" aria-hidden="true">🎒</div>
+        <div><p class="card-label">УСЕ ДЛЯ ПОДОРОЖІ</p><h2 id="inventory-title">Наплічник</h2></div>
+        <span id="inventory-count" class="item-count" aria-label="Кількість предметів">0 / 3</span>
+      </div>
+      <ul id="inventory-list" aria-live="polite"><li class="empty-state">Наплічник порожній</li></ul>
+      <button id="inventory-button" type="button">Перевірити наплічник</button>
+      <p id="inventory-timestamp" class="timestamp">Ще не оновлено</p>
+    </section>
+
+    <section class="card mood-card" aria-labelledby="mood-title">
+      <h2 id="mood-title">Настрій провідника</h2>
+      <p id="mood-text" aria-live="polite">Натисни кнопку, щоб дізнатися настрій провідника</p>
+      <button id="mood-button" type="button">Дізнатися настрій</button>
+      <p id="mood-timestamp" class="timestamp">Ще не оновлено</p>
+    </section>
+
+    <footer>
+      <p class="session-stats" role="status">Дій за цей сеанс: <strong id="click-count">0</strong></p>
+      Кожна велика пригода починається з кроку.
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

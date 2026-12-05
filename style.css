@@ -1,0 +1,63 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #fff;
+  background: #1f1b2e;
+  font-synthesis: none;
+  --accent: #7c5cff;
+  --muted: #bbb3d1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 50% 0, #3c2a5b88, transparent 55%), #1f1b2e;
+  display: flex;
+  justify-content: center;
+  padding: max(36px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px));
+}
+.app { width: 100%; max-width: 360px; }
+.app-header { text-align: center; margin-bottom: 26px; }
+.brand-mark { display: inline-block; color: #c8b5ff; font-size: 30px; margin-bottom: 10px; }
+.eyebrow { color: #bba4ee; letter-spacing: .14em; font-size: .75rem; font-weight: 650; margin: 0 0 10px; }
+h1 { font-size: 1.8rem; letter-spacing: -.045em; line-height: 1.2; margin: 0 0 10px; }
+.subtitle { color: var(--muted); font-size: 1rem; margin: 0; }
+.card {
+  background: #2d2745;
+  border: 1px solid #493b615e;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 12px 32px #110d1d26;
+}
+.quest-card { text-align: center; position: relative; overflow: hidden; }
+.quest-card::before { content: ""; position: absolute; width: 200px; height: 130px; left: calc(50% - 100px); top: -70px; background: #b695ff24; border-radius: 50%; filter: blur(28px); pointer-events: none; }
+.portrait { position: relative; display: grid; place-items: center; width: 80px; height: 80px; margin: 0 auto 18px; border: 1px solid #9e7ade6b; border-radius: 50%; background: #3c3154; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; display: block; }
+.card-label { color: #bba4ee; font-size: .75rem; font-weight: 600; letter-spacing: .12em; margin: 0 0 7px; }
+h2 { font-size: 1.3rem; line-height: 1.3; font-weight: 650; letter-spacing: -.025em; margin: 0; }
+#quest-text { color: #d4cde3; font-size: 1rem; line-height: 1.6; min-height: 77px; margin: 16px 0 22px; display: grid; align-content: center; }
+button { width: 100%; min-height: 48px; padding: 12px 10px; font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.4; color: #fff; background: var(--accent); border: 1px solid transparent; border-radius: 12px; cursor: pointer; transition: background .18s, transform .18s; touch-action: manipulation; }
+#quest-button { box-shadow: 0 6px 20px #7c5cff26; }
+#quest-button span { margin-right: 6px; }
+.mood-card { text-align: center; }
+#mood-text { color: #d4cde3; line-height: 1.6; min-height: 3.2em; margin: 16px 0 22px; }
+button:hover { filter: brightness(.9); }
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 3px solid #d9caff; outline-offset: 4px; }
+#send-quest-button { margin-top: 12px; background: #49396d; border-color: #a38ae6; }
+#send-quest-button:disabled { opacity: .55; cursor: default; }
+.inventory-heading { display: flex; align-items: center; gap: 12px; }
+.bag-icon { font-size: 24px; display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; background: #423451; border-radius: 12px; }
+.inventory-heading .card-label { font-size: .7rem; letter-spacing: .07em; }
+.item-count { margin-left: auto; white-space: nowrap; font-size: .875rem; color: #c9b8f0; }
+#inventory-list { text-align: left; list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 8px; }
+#inventory-list li { padding: 11px 12px; border: 1px solid #a48bc41c; border-radius: 10px; background: #211c33a6; color: #e5def3; line-height: 1.4; font-size: 1rem; overflow-wrap: anywhere; }
+#inventory-list li:not(.empty-state)::before { content: "✦"; color: #bda0ff; padding-right: 10px; }
+#inventory-list .empty-state { text-align: center; padding: 24px 8px; border-style: dashed; color: var(--muted); background: transparent; }
+footer { text-align: center; color: #aaa0bf; font-size: .875rem; line-height: 1.6; padding: 5px 8px 0; }
+.timestamp { color: #b8b3c3; font-size: .8rem; text-align: center; margin: 12px 0 0; }
+.session-stats { color: #e5def3; margin: 0 0 6px; }
+@media (max-width: 350px) { body { padding: 24px 12px; } .card { padding: 20px; } h1 { font-size: 1.65rem; } .inventory-heading { gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
