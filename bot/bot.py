@@ -15,6 +15,7 @@ from config import BOT_TOKEN
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
+MINI_APP_RELEASE_URL = f"{MINI_APP_URL}?v=quest-actions"
 USERS_DATA_FILE = Path(__file__).with_name("users_data.json")
 profile_lock = Lock()
 
@@ -129,7 +130,7 @@ def mini_app_keyboard(message):
         return None
     keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True)
     keyboard.add(types.KeyboardButton(
-        "🧭 Відкрити пригоду", web_app=types.WebAppInfo(url=f"{MINI_APP_URL}?launch=keyboard"),
+        "🧭 Відкрити пригоду", web_app=types.WebAppInfo(url=f"{MINI_APP_RELEASE_URL}&launch=keyboard"),
     ))
     return keyboard
 
@@ -357,7 +358,7 @@ def handle_cancel(message):
 
 def run():
     bot.set_chat_menu_button(menu_button=types.MenuButtonWebApp(
-        type="web_app", text="Відкрити пригоду", web_app=types.WebAppInfo(url=MINI_APP_URL),
+        type="web_app", text="Відкрити пригоду", web_app=types.WebAppInfo(url=MINI_APP_RELEASE_URL),
     ))
     bot.set_my_commands([
         types.BotCommand("start", "розпочати подорож"),
