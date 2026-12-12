@@ -15,9 +15,11 @@ from config import BOT_TOKEN
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
-MINI_APP_RELEASE_URL = f"{MINI_APP_URL}?v=reset-run"
+MINI_APP_RELEASE_URL = f"{MINI_APP_URL}?v=report-check"
 USERS_DATA_FILE = Path(__file__).with_name("users_data.json")
 profile_lock = Lock()
+REPORT_WORDS = re.compile(r"[^\W\d_]+(?:[’'ʼ-][^\W\d_]+)*")
+REPORT_HELP = "Опиши щонайменше трьома словами, що ти зробив і який результат. У чаті надішли /report твій звіт."
 
 
 def load_users_data():
@@ -154,6 +156,7 @@ HELP_TEXT = (
     "/help — показати цю довідку\n"
     "/app — відкрити екран пригоди\n"
     "/quest — отримати завдання на подорож\n"
+    "/report текст — надіслати звіт про активний квест\n"
     "/run — почати квест або повернутися до активного\n"
     "/inventory або /bag — переглянути наплічник\n"
     "/progress — переглянути прогрес пригоди\n"
@@ -294,7 +297,10 @@ def complete_quest(message):
 
 
 def send_quest_prompt(message, task):
-    bot.send_message(message.chat.id, f"🧭 Квест: {task}\n\nНадішли звіт, коли виконаєш завдання.")
+    bot.send_message(
+        message.chat.id,
+        f"🧭 Квест: {task}\n\nКоли виконаєш завдання, надішли /report твій звіт або скористайся формою в Mini App.",
+    )
 
 
 def send_mini_app_quest(message, task):
@@ -343,10 +349,23 @@ def handle_web_app_data(message):
     elif payload.get("type") == "reset" and payload.get("confirmed") is True:
         reset_progress(message)
     elif payload.get("type") == "report":
-        report = payload.get("text")
-        if isinstance(report, str) and 0 < len(report.strip()) <= 500:
-            if not complete_quest(message):
-                bot.send_message(message.chat.id, "Активного квесту немає. Спочатку візьми завдання через /quest або в Mini App.")
+        submit_report(message, payload.get("text"))
+
+
+def submit_report(message, report):
+    text = report.strip() if isinstance(report, str) else ""
+    if len(text) > 500:
+        bot.send_message(message.chat.id, "Звіт має містити до 500 символів.")
+    elif len(REPORT_WORDS.findall(text)) < 3:
+        bot.send_message(message.chat.id, REPORT_HELP)
+    elif not complete_quest(message):
+        bot.send_message(message.chat.id, "Активного квесту немає. Спочатку візьми завдання через /run або в Mini App.")
+
+
+@bot.message_handler(commands=["report"])
+def handle_report(message):
+    parts = (message.text or "").split(maxsplit=1)
+    submit_report(message, parts[1] if len(parts) == 2 else "")
 
 
 @bot.message_handler(commands=["progress"])
@@ -403,6 +422,7 @@ def run():
         types.BotCommand("help", "список можливостей бота"),
         types.BotCommand("app", "відкрити екран пригоди"),
         types.BotCommand("quest", "отримати завдання квесту"),
+        types.BotCommand("report", "надіслати звіт про активний квест"),
         types.BotCommand("run", "почати квест або повернутися до активного"),
         types.BotCommand("progress", "переглянути прогрес пригоди"),
         types.BotCommand("cancel", "скасувати активний квест"),
@@ -420,8 +440,6 @@ def run():
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
     text = message.text.strip().lower()
-    if text and not text.startswith("/") and complete_quest(message):
-        return
 
     if re.search(rf"\b{re.escape(SECRET_WORD)}\b", text):
         bot.send_message(message.chat.id, SECRET_REPLY)
@@ -430,6 +448,14 @@ def handle_any_message(message):
     for keyword, reply in MOOD_REPLIES.items():
         if keyword in text:
             bot.send_message(message.chat.id, reply)
+            return
+
+    if message.from_user:
+        with profile_lock:
+            record = users_data.get(str(message.from_user.id), {})
+            waiting_for_report = record.get("state") == "waiting_for_report"
+        if waiting_for_report:
+            bot.send_message(message.chat.id, REPORT_HELP)
             return
 
     first_name = message.from_user.first_name if message.from_user else None

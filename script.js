@@ -211,8 +211,9 @@ if (canSendData) {
   document.getElementById("quest-report-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const text = reportInput.value.trim();
-    if (!text) {
-      reportInput.setCustomValidity("Напиши короткий звіт про квест.");
+    const words = text.match(/\p{L}+(?:[’'ʼ-]\p{L}+)*/gu) ?? [];
+    if (words.length < 3) {
+      reportInput.setCustomValidity("Опиши результат квесту щонайменше трьома словами.");
       reportInput.reportValidity();
       return;
     }
