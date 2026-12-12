@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1f1b2e">
   <title>Провідник квесту</title>
   <script src="https://telegram.org/js/telegram-web-app.js?62"></script>
-  <link rel="stylesheet" href="style.css?v=inventory-theme">
+  <link rel="stylesheet" href="style.css?v=quest-actions">
 </head>
 <body>
   <main class="app">
@@ -41,6 +41,21 @@
       <p id="inventory-launch-hint" class="inventory-hint" role="status" hidden>Щоб надіслати спорядження, надішли /app у чаті з ботом і відкрий пригоду з клавіатури чату.</p>
     </section>
 
+    <section class="card progress-card" aria-labelledby="progress-title">
+      <h2 id="progress-title">Прогрес пригоди</h2>
+      <div id="progress-actions" hidden>
+        <p>Відповідь з’явиться в чаті з ботом.</p>
+        <button id="view-progress-button" class="secondary-button" type="button">Переглянути прогрес</button>
+        <form id="quest-report-form">
+          <label for="quest-report">Звіт про квест</label>
+          <textarea id="quest-report" rows="3" maxlength="500" required></textarea>
+          <button type="submit">Надіслати звіт</button>
+        </form>
+        <button id="cancel-quest-button" class="secondary-button" type="button">Скасувати активний квест</button>
+      </div>
+      <p id="progress-launch-hint">Надішли /app у <a href="https://t.me/TelebotKvest_bot">чаті з ботом</a> і відкрий пригоду з клавіатури чату.</p>
+    </section>
+
     <section class="card mood-card" aria-labelledby="mood-title">
       <h2 id="mood-title">Настрій провідника</h2>
       <p id="mood-text" aria-live="polite">Натисни кнопку, щоб дізнатися настрій провідника</p>
@@ -53,6 +68,6 @@
       Кожна велика пригода починається з кроку.
     </footer>
   </main>
-  <script src="script.js?v=inventory-theme"></script>
+  <script src="script.js?v=quest-actions"></script>
 </body>
 </html>

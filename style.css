@@ -59,7 +59,8 @@ button { width: 100%; min-height: 48px; padding: 12px 10px; font: inherit; font-
 button:hover { filter: brightness(.9); }
 button:active { transform: translateY(1px); }
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-#send-quest-button { margin-top: 12px; color: var(--text-color); background: color-mix(in srgb, var(--accent) 15%, var(--card-bg)); border-color: var(--accent); }
+#send-quest-button, .secondary-button { color: var(--text-color); background: color-mix(in srgb, var(--accent) 15%, var(--card-bg)); border-color: var(--accent); }
+#send-quest-button { margin-top: 12px; }
 #send-quest-button:disabled { opacity: .55; cursor: default; }
 .inventory-heading { display: flex; align-items: center; gap: 12px; }
 .bag-icon { font-size: 24px; display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; background: color-mix(in srgb, var(--accent) 14%, var(--card-bg)); border-radius: 12px; }
@@ -72,6 +73,11 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 footer { text-align: center; color: var(--muted); font-size: .875rem; line-height: 1.6; padding: 5px 8px 0; }
 .timestamp { color: var(--muted); font-size: .8rem; text-align: center; margin: 12px 0 0; }
 .inventory-hint { color: var(--muted); font-size: .875rem; line-height: 1.5; margin: 12px 0 0; }
+.progress-card p { color: var(--muted); line-height: 1.5; }
+.progress-card a { color: var(--accent); }
+#quest-report-form { display: grid; gap: 8px; margin: 16px 0; }
+#quest-report { width: 100%; resize: vertical; padding: 10px 12px; font: inherit; color: var(--text-color); background: var(--bg-color); border: 1px solid var(--muted); border-radius: 10px; }
+#quest-report:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .session-stats { color: var(--text-color); margin: 0 0 6px; }
 @media (max-width: 350px) { body { padding: 24px 12px; } .card { padding: 20px; } h1 { font-size: 1.65rem; } .inventory-heading { gap: 8px; } }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }

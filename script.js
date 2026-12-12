@@ -180,6 +180,31 @@ document.getElementById("inventory-button").addEventListener("click", () => {
   }
 });
 
+if (canSendData) {
+  document.getElementById("progress-actions").hidden = false;
+  document.getElementById("progress-launch-hint").hidden = true;
+
+  document.getElementById("view-progress-button").addEventListener("click", () => {
+    tg.sendData(JSON.stringify({ type: "progress" }));
+  });
+  document.getElementById("cancel-quest-button").addEventListener("click", () => {
+    tg.sendData(JSON.stringify({ type: "cancel" }));
+  });
+
+  const reportInput = document.getElementById("quest-report");
+  reportInput.addEventListener("input", () => reportInput.setCustomValidity(""));
+  document.getElementById("quest-report-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = reportInput.value.trim();
+    if (!text) {
+      reportInput.setCustomValidity("Напиши короткий звіт про квест.");
+      reportInput.reportValidity();
+      return;
+    }
+    tg.sendData(JSON.stringify({ type: "report", text }));
+  });
+}
+
 moodButton.addEventListener("click", () => {
   const index = Math.floor(Math.random() * MOOD_PHRASES.length);
   moodText.textContent = MOOD_PHRASES[index];
