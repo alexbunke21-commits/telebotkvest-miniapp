@@ -184,11 +184,26 @@ if (canSendData) {
   document.getElementById("progress-actions").hidden = false;
   document.getElementById("progress-launch-hint").hidden = true;
 
+  document.getElementById("run-quest-button").addEventListener("click", () => {
+    tg.sendData(JSON.stringify({ type: "run" }));
+  });
   document.getElementById("view-progress-button").addEventListener("click", () => {
     tg.sendData(JSON.stringify({ type: "progress" }));
   });
   document.getElementById("cancel-quest-button").addEventListener("click", () => {
     tg.sendData(JSON.stringify({ type: "cancel" }));
+  });
+
+  const resetDialog = document.getElementById("reset-dialog");
+  document.getElementById("reset-progress-button").addEventListener("click", () => {
+    resetDialog.showModal();
+  });
+  document.getElementById("confirm-reset-button").addEventListener("click", () => {
+    tg.sendData(JSON.stringify({ type: "reset", confirmed: true }));
+    resetDialog.close();
+    try {
+      localStorage.removeItem(storageKey);
+    } catch { /* Профіль бота зберігається окремо від сховища браузера. */ }
   });
 
   const reportInput = document.getElementById("quest-report");

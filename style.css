@@ -75,6 +75,10 @@ footer { text-align: center; color: var(--muted); font-size: .875rem; line-heigh
 .inventory-hint { color: var(--muted); font-size: .875rem; line-height: 1.5; margin: 12px 0 0; }
 .progress-card p { color: var(--muted); line-height: 1.5; }
 .progress-card a { color: var(--accent); }
+#view-progress-button, #reset-progress-button { margin-top: 8px; }
+#reset-dialog { width: min(320px, calc(100% - 32px)); padding: 20px; color: var(--text-color); background: var(--card-bg); border: 1px solid var(--muted); border-radius: 16px; }
+#reset-dialog::backdrop { background: #0008; }
+#reset-dialog form { display: grid; gap: 8px; }
 #quest-report-form { display: grid; gap: 8px; margin: 16px 0; }
 #quest-report { width: 100%; resize: vertical; padding: 10px 12px; font: inherit; color: var(--text-color); background: var(--bg-color); border: 1px solid var(--muted); border-radius: 10px; }
 #quest-report:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1f1b2e">
   <title>Провідник квесту</title>
   <script src="https://telegram.org/js/telegram-web-app.js?62"></script>
-  <link rel="stylesheet" href="style.css?v=quest-actions">
+  <link rel="stylesheet" href="style.css?v=reset-run">
 </head>
 <body>
   <main class="app">
@@ -45,6 +45,7 @@
       <h2 id="progress-title">Прогрес пригоди</h2>
       <div id="progress-actions" hidden>
         <p>Відповідь з’явиться в чаті з ботом.</p>
+        <button id="run-quest-button" type="button">Run · Почати або продовжити квест</button>
         <button id="view-progress-button" class="secondary-button" type="button">Переглянути прогрес</button>
         <form id="quest-report-form">
           <label for="quest-report">Звіт про квест</label>
@@ -52,6 +53,15 @@
           <button type="submit">Надіслати звіт</button>
         </form>
         <button id="cancel-quest-button" class="secondary-button" type="button">Скасувати активний квест</button>
+        <button id="reset-progress-button" class="secondary-button" type="button">Reset · Скинути прогрес</button>
+        <dialog id="reset-dialog" aria-labelledby="reset-title">
+          <h2 id="reset-title">Скинути прогрес?</h2>
+          <p>Активний квест, лічильник виконаних квестів і наплічник будуть очищені.</p>
+          <form method="dialog">
+            <button class="secondary-button" value="back" autofocus>Назад</button>
+            <button id="confirm-reset-button" type="button">Підтвердити скидання</button>
+          </form>
+        </dialog>
       </div>
       <p id="progress-launch-hint">Надішли /app у <a href="https://t.me/TelebotKvest_bot">чаті з ботом</a> і відкрий пригоду з клавіатури чату.</p>
     </section>
@@ -68,6 +78,6 @@
       Кожна велика пригода починається з кроку.
     </footer>
   </main>
-  <script src="script.js?v=quest-actions"></script>
+  <script src="script.js?v=reset-run"></script>
 </body>
 </html>

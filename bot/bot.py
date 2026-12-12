@@ -15,7 +15,7 @@ from config import BOT_TOKEN
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
-MINI_APP_RELEASE_URL = f"{MINI_APP_URL}?v=quest-actions"
+MINI_APP_RELEASE_URL = f"{MINI_APP_URL}?v=reset-run"
 USERS_DATA_FILE = Path(__file__).with_name("users_data.json")
 profile_lock = Lock()
 
@@ -154,9 +154,11 @@ HELP_TEXT = (
     "/help — показати цю довідку\n"
     "/app — відкрити екран пригоди\n"
     "/quest — отримати завдання на подорож\n"
+    "/run — почати квест або повернутися до активного\n"
     "/inventory або /bag — переглянути наплічник\n"
     "/progress — переглянути прогрес пригоди\n"
     "/cancel — скасувати активний квест\n"
+    "/reset — скинути прогрес після підтвердження\n"
     "/riddle — отримати загадку провідника\n"
     "/dice — кинути кубик долі\n"
     "/gift [ім'я] — передати магічний сувенір\n\n"
@@ -180,16 +182,27 @@ QUEST_TASKS = [
 last_quest_by_chat: dict[int, str] = {}
 
 
-@bot.message_handler(commands=["quest"])
-def handle_quest(message):
+def issue_quest(message, keep_active=False):
     chat_id = message.chat.id
     with edit_profile(message) as record:
-        previous_task = record["current_quest"] or last_quest_by_chat.get(chat_id)
-        available_tasks = [task for task in QUEST_TASKS if task != previous_task]
-        task = random.choice(available_tasks)
-        last_quest_by_chat[chat_id] = task
-        activate_quest(record, task)
+        task = record["current_quest"] if keep_active else None
+        if not task:
+            previous_task = record["current_quest"] or last_quest_by_chat.get(chat_id)
+            available_tasks = [task for task in QUEST_TASKS if task != previous_task]
+            task = random.choice(available_tasks)
+            last_quest_by_chat[chat_id] = task
+            activate_quest(record, task)
     send_quest_prompt(message, task)
+
+
+@bot.message_handler(commands=["quest"])
+def handle_quest(message):
+    issue_quest(message)
+
+
+@bot.message_handler(commands=["run"])
+def handle_run(message):
+    issue_quest(message, keep_active=True)
 
 
 INVENTORY_POOL = [
@@ -325,6 +338,10 @@ def handle_web_app_data(message):
         handle_progress(message)
     elif payload.get("type") == "cancel":
         handle_cancel(message)
+    elif payload.get("type") == "run":
+        handle_run(message)
+    elif payload.get("type") == "reset" and payload.get("confirmed") is True:
+        reset_progress(message)
     elif payload.get("type") == "report":
         report = payload.get("text")
         if isinstance(report, str) and 0 < len(report.strip()) <= 500:
@@ -356,6 +373,27 @@ def handle_cancel(message):
     bot.send_message(message.chat.id, reply)
 
 
+def reset_progress(message):
+    with edit_profile(message) as record:
+        clear_active_quest(record)
+        record["completed_quests"] = 0
+        record["inventory"] = []
+    bot.send_message(message.chat.id, "🔄 Прогрес скинуто. Почни нову пригоду через /run.")
+
+
+@bot.message_handler(commands=["reset"])
+def handle_reset(message):
+    parts = (message.text or "").strip().split(maxsplit=1)
+    if len(parts) == 2 and parts[1].casefold() == "confirm":
+        reset_progress(message)
+        return
+    bot.send_message(
+        message.chat.id,
+        "Скидання прибере активний квест, обнулить лічильник виконаних квестів і очистить наплічник. "
+        "Для підтвердження надішли /reset confirm.",
+    )
+
+
 def run():
     bot.set_chat_menu_button(menu_button=types.MenuButtonWebApp(
         type="web_app", text="Відкрити пригоду", web_app=types.WebAppInfo(url=MINI_APP_RELEASE_URL),
@@ -365,8 +403,10 @@ def run():
         types.BotCommand("help", "список можливостей бота"),
         types.BotCommand("app", "відкрити екран пригоди"),
         types.BotCommand("quest", "отримати завдання квесту"),
+        types.BotCommand("run", "почати квест або повернутися до активного"),
         types.BotCommand("progress", "переглянути прогрес пригоди"),
         types.BotCommand("cancel", "скасувати активний квест"),
+        types.BotCommand("reset", "скинути прогрес після підтвердження"),
         types.BotCommand("inventory", "переглянути наплічник"),
         types.BotCommand("bag", "коротка команда наплічника"),
         types.BotCommand("riddle", "загадка провідника"),
