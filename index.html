@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1f1b2e">
   <title>Провідник квесту</title>
   <script src="https://telegram.org/js/telegram-web-app.js?62"></script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=inventory-theme">
 </head>
 <body>
   <main class="app">
@@ -37,6 +37,8 @@
       <ul id="inventory-list" aria-live="polite"><li class="empty-state">Наплічник порожній</li></ul>
       <button id="inventory-button" type="button">Перевірити наплічник</button>
       <p id="inventory-timestamp" class="timestamp">Ще не оновлено</p>
+      <p id="inventory-hint" class="inventory-hint" role="status" hidden>💡 Натискання кнопки внизу збереже твій вибір та поверне тебе до чату</p>
+      <p id="inventory-launch-hint" class="inventory-hint" role="status" hidden>Щоб надіслати спорядження, надішли /app у чаті з ботом і відкрий пригоду з клавіатури чату.</p>
     </section>
 
     <section class="card mood-card" aria-labelledby="mood-title">
@@ -51,6 +53,6 @@
       Кожна велика пригода починається з кроку.
     </footer>
   </main>
-  <script src="script.js"></script>
+  <script src="script.js?v=inventory-theme"></script>
 </body>
 </html>

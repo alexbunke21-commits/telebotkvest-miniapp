@@ -1,14 +1,42 @@
 "use strict";
 
-const telegram = window.Telegram?.WebApp;
-if (telegram?.initData) {
-  telegram.ready();
-  telegram.expand();
-  telegram.setHeaderColor("#1f1b2e");
-  telegram.setBackgroundColor("#1f1b2e");
+const tg = window.Telegram?.WebApp;
+const inTelegram = Boolean(tg?.platform && tg.platform !== "unknown");
+if (inTelegram) {
+  tg.ready();
+  tg.expand();
   // Ім'я використовуємо лише для привітання, а не для авторизації.
-  const firstName = telegram.initDataUnsafe?.user?.first_name;
+  const firstName = tg.initDataUnsafe?.user?.first_name;
   if (firstName) document.getElementById("greeting").textContent = `Твоя пригода чекає, ${firstName}!`;
+}
+
+function applyTelegramTheme() {
+  if (!tg?.themeParams) return;
+
+  const theme = tg.themeParams;
+  const root = document.documentElement;
+  const isLight = tg.colorScheme === "light";
+  const background = theme.bg_color || (isLight ? "#f6f3fb" : "#1f1b2e");
+  root.dataset.theme = isLight ? "light" : "dark";
+  const colors = {
+    "--bg-color": background,
+    "--text-color": theme.text_color || (isLight ? "#211b30" : "#ffffff"),
+    "--card-bg": theme.section_bg_color || theme.secondary_bg_color,
+    "--button-bg": theme.button_color,
+    "--button-text": theme.button_text_color,
+  };
+  for (const [property, color] of Object.entries(colors)) {
+    if (color) root.style.setProperty(property, color);
+    else root.style.removeProperty(property);
+  }
+  document.querySelector('meta[name="theme-color"]').content = background;
+  tg.setHeaderColor("bg_color");
+  tg.setBackgroundColor("bg_color");
+}
+
+if (inTelegram) {
+  applyTelegramTheme();
+  tg.onEvent("themeChanged", applyTelegramTheme);
 }
 
 // Ключі відповідають MINI_APP_QUESTS у Python-боті.
@@ -40,8 +68,10 @@ const MOOD_PHRASES = [
 const questText = document.getElementById("quest-text");
 const sendQuestButton = document.getElementById("send-quest-button");
 const sendQuestStatus = document.getElementById("send-quest-status");
-const canSendQuest = new URLSearchParams(window.location.search).get("launch") === "keyboard"
-  && telegram?.platform && telegram.platform !== "unknown" && typeof telegram.sendData === "function";
+const canSendData = inTelegram && typeof tg.sendData === "function"
+  && new URLSearchParams(window.location.search).get("launch") === "keyboard";
+const inventoryHint = document.getElementById("inventory-hint");
+const inventoryLaunchHint = document.getElementById("inventory-launch-hint");
 const moodText = document.getElementById("mood-text");
 const moodButton = document.getElementById("mood-button");
 const inventoryList = document.getElementById("inventory-list");
@@ -51,6 +81,7 @@ const moodTimestamp = document.getElementById("mood-timestamp");
 const clickCountText = document.getElementById("click-count");
 let clickCount = 0;
 let previousQuest = "";
+let currentInventory = [];
 const storageKey = "quest-guide-progress-v1";
 
 function recordCardAction(timestamp) {
@@ -72,8 +103,7 @@ function renderInventory(items) {
 
 function saveProgress() {
   try {
-    const items = [...inventoryList.querySelectorAll("li:not(.empty-state)")].map((item) => item.textContent);
-    localStorage.setItem(storageKey, JSON.stringify({ quest: previousQuest, items }));
+    localStorage.setItem(storageKey, JSON.stringify({ quest: previousQuest, items: currentInventory }));
   } catch { /* Кнопки працюють і коли сховище браузера недоступне. */ }
 }
 
@@ -85,7 +115,8 @@ try {
     sendQuestButton.disabled = false;
   }
   if (Array.isArray(saved?.items) && saved.items.length === 3 && new Set(saved.items).size === 3 && saved.items.every((item) => INVENTORY_POOL.includes(item))) {
-    renderInventory(saved.items);
+    currentInventory = saved.items;
+    renderInventory(currentInventory);
   }
 } catch { /* Відкриваємо чистий екран, якщо збереження пошкоджене. */ }
 
@@ -103,20 +134,29 @@ document.getElementById("quest-button").addEventListener("click", () => {
 
 sendQuestButton.addEventListener("click", () => {
   if (!previousQuest) return;
-  if (canSendQuest) {
-    telegram.sendData(JSON.stringify({ type: "quest", task: previousQuest }));
+  if (canSendData) {
+    tg.sendData(JSON.stringify({ type: "quest", task: previousQuest }));
     return;
   }
   const startParam = Object.keys(QUESTS_BY_START_PARAM).find((key) => QUESTS_BY_START_PARAM[key] === previousQuest);
   const chatUrl = `https://t.me/TelebotKvest_bot?start=${startParam}`;
   sendQuestStatus.textContent = "Натисни Start («Почати») у чаті, щоб отримати вибраний квест.";
   sendQuestStatus.hidden = false;
-  if (telegram?.platform && telegram.platform !== "unknown" && typeof telegram.openTelegramLink === "function") {
-    telegram.openTelegramLink(chatUrl);
+  if (inTelegram && typeof tg.openTelegramLink === "function") {
+    tg.openTelegramLink(chatUrl);
   } else {
     window.location.assign(chatUrl);
   }
 });
+
+if (canSendData && tg.MainButton) {
+  tg.MainButton.setText("Надіслати спорядження в чат 🎒");
+  tg.MainButton.onClick(() => {
+    if (currentInventory.length !== 3) return;
+    const payload = { type: "inventory", items: currentInventory };
+    tg.sendData(JSON.stringify(payload));
+  });
+}
 
 document.getElementById("inventory-button").addEventListener("click", () => {
   // Обираємо з копії масиву й прибираємо предмет після вибору.
@@ -127,9 +167,17 @@ document.getElementById("inventory-button").addEventListener("click", () => {
     const [item] = availableItems.splice(index, 1);
     selectedItems.push(item);
   }
-  renderInventory(selectedItems);
+  currentInventory = selectedItems;
+  renderInventory(currentInventory);
   recordCardAction(inventoryTimestamp);
   saveProgress();
+
+  if (canSendData && tg.MainButton) {
+    inventoryHint.hidden = false;
+    tg.MainButton.show();
+  } else if (inTelegram) {
+    inventoryLaunchHint.hidden = false;
+  }
 });
 
 moodButton.addEventListener("click", () => {
